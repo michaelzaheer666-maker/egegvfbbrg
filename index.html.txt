@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Transportation Problem: An Interactive Lesson</title>
+<meta name="description" content="An interactive lesson on the transportation problem: initial solution, stepping stone test, and improved solution.">
+<style>
+:root{--ink:#1e1b4b;--muted:#4b5563;--bg:#f7f5ff;--card:#fff;--violet:#6d28d9;--violet2:#ede9fe;--pink:#db2777;--pink2:#fce7f3;--teal:#0d9488;--teal2:#ccfbf1;--amber:#d97706;--amber2:#fef3c7;--rose:#e11d48;--rose2:#ffe4e6;--green:#059669;--green2:#d1fae5;--navy:#1e1b4b;--lw:64px;--sw:62px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:linear-gradient(90deg,var(--violet),var(--pink),var(--amber));z-index:50}
+nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid #e5e7eb;display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;color:var(--violet);background:var(--violet2);font-weight:600;font-size:13px;padding:6px 12px;border-radius:99px;white-space:nowrap}
+nav a.on{background:var(--violet);color:#fff}
+header.hero{background:linear-gradient(135deg,#6d28d9 0%,#db2777 60%,#f59e0b 100%);color:#fff;padding:56px 20px 64px;text-align:center}
+.hero h1{margin:0 auto 12px;max-width:760px;font-size:clamp(28px,6vw,46px);line-height:1.15;letter-spacing:-.02em}
+.hero p{margin:0 auto;max-width:620px;font-size:clamp(15px,3.6vw,19px);opacity:.95}
+.pills{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:22px}
+.pills span{background:rgba(255,255,255,.2);padding:6px 14px;border-radius:99px;font-weight:600;font-size:14px}
+main{max-width:860px;margin:0 auto;padding:0 14px 60px}
+section{margin-top:34px;scroll-margin-top:64px}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sh .n{flex:none;width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;font-weight:800;display:grid;place-items:center}
+.sh h2{margin:0;font-size:clamp(21px,4.6vw,28px);line-height:1.2}
+h3{margin:26px 0 8px;font-size:20px;color:var(--violet)}
+.txt p{margin:0 0 14px}
+.card{background:var(--card);border-radius:18px;box-shadow:0 4px 18px rgba(76,29,149,.09);padding:16px;margin:18px 0;border:1px solid #ede9fe}
+.card>.t{font-weight:800;color:var(--violet);margin-bottom:8px;font-size:15px;text-transform:uppercase;letter-spacing:.04em}
+.formula{background:linear-gradient(135deg,var(--amber2),#fff7ed);border-left:5px solid var(--amber);padding:12px 14px;border-radius:12px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:15px;margin:6px 0 16px;overflow-wrap:anywhere}
+.cards{display:grid;gap:12px;margin:14px 0}
+.cards.c3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.mini{background:#fff;border-radius:16px;padding:14px 16px;border-top:5px solid var(--violet);box-shadow:0 3px 14px rgba(76,29,149,.08);font-size:16px;line-height:1.6}
+.mini:nth-child(2){border-color:var(--pink)}.mini:nth-child(3){border-color:var(--teal)}
+.mini .k{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--violet2);color:var(--violet);font-weight:800;margin-bottom:6px}
+.mini b{color:var(--ink)}
+.out{border-top-color:var(--rose)}.out.z{border-color:var(--amber)}.out.g{border-color:var(--green)}
+.stepl{counter-reset:s;display:grid;gap:10px;margin:14px 0}
+.stepl .st{display:flex;gap:12px;background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 3px 12px rgba(76,29,149,.08);font-size:16px;line-height:1.6}
+.stepl .st i{flex:none;width:32px;height:32px;border-radius:10px;background:var(--teal);color:#fff;font-style:normal;font-weight:800;display:grid;place-items:center}
+.callout{background:linear-gradient(135deg,var(--pink2),#fff);border-left:5px solid var(--pink);padding:12px 14px;border-radius:12px;margin:10px 0 16px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tab{border:2px solid var(--violet2);background:#fff;color:var(--violet);font:700 14px/1 inherit;padding:10px 14px;border-radius:12px;cursor:pointer}
+.tab.on{background:var(--violet);color:#fff;border-color:var(--violet)}
+.tab.done::after{content:" \2713";color:var(--green)}.tab.on.done::after{color:#fff}
+.ctrl{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.btn{border:0;background:linear-gradient(135deg,var(--violet),var(--pink));color:#fff;font:700 15px/1 inherit;padding:12px 18px;border-radius:12px;cursor:pointer;box-shadow:0 3px 10px rgba(109,40,217,.3)}
+.btn.alt{background:#fff;color:var(--violet);border:2px solid var(--violet2);box-shadow:none}
+.btn:disabled{opacity:.4;cursor:default}
+.lbl{font-weight:700;color:var(--muted);font-size:14px;margin:0 4px}
+.cap{background:#faf5ff;border-radius:12px;padding:12px 14px;margin-top:6px;font-size:16px}
+.cap p{margin:0 0 10px}.cap p:last-child{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace}
+.chip{padding:6px 10px;border-radius:10px;font-size:15px}
+.chip.p{background:var(--green2);color:#065f46}.chip.m{background:var(--rose2);color:#9f1239}
+.res{font-size:15px;padding:6px 12px;border-radius:10px;color:#fff;font-weight:800}
+.res.pos{background:var(--rose)}.res.zero{background:var(--amber)}.res.neg{background:var(--green)}
+.hint{font-size:14px;color:var(--muted);margin:4px 0 8px}
+/* grid */
+.gwrap{position:relative;margin:8px 0}
+.grid{display:grid;gap:4px;font-size:14px}
+.grid>div{min-width:0}
+.h{background:var(--navy);color:#fff;font-weight:700;text-align:center;padding:8px 2px;border-radius:10px;font-size:13px;display:grid;place-items:center;line-height:1.2}
+.h.corner{background:transparent}
+.h.sup{background:#4c1d95}
+.rl{background:linear-gradient(135deg,var(--violet),#8b5cf6);color:#fff;font-weight:700;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:13px;padding:2px;line-height:1.2}
+.rl.dm{background:#4c1d95}
+.sv,.dv,.tot{background:var(--violet2);color:var(--ink);font-weight:800;border-radius:10px;display:grid;place-items:center;text-align:center;font-size:14px;padding:3px 2px;line-height:1.25}
+.sv small,.dv small{font-weight:600;color:var(--violet);font-size:11px;display:block}
+.tot{background:var(--amber2);color:#92400e}
+.cell{position:relative;min-height:66px;border-radius:12px;background:#f8fafc;border:2px solid #e2e8f0;display:grid;place-items:center;transition:.25s;font-weight:800;font-size:18px}
+.cell .cost{position:absolute;top:3px;right:3px;background:#fff;border:1.5px solid #c4b5fd;color:var(--violet);border-radius:6px;font-size:11px;font-weight:800;padding:0 5px;line-height:17px}
+.cell.occ{background:var(--teal2);border-color:#5eead4}
+.cell.crossed{background:#e5e7eb;border-color:#d1d5db;color:#9ca3af}
+.cell.hi{box-shadow:0 0 0 4px rgba(245,158,11,.55);border-color:var(--amber)}
+.cell.click{cursor:pointer;border-style:dashed;border-color:#a78bfa;background:#faf5ff}
+.cell.click:hover{background:#ede9fe}
+.cell.sel{box-shadow:0 0 0 4px rgba(109,40,217,.45)}
+.cell.plus{border-color:var(--green);background:#ecfdf5;border-style:solid}
+.cell.minus{border-color:var(--rose);background:#fff1f2;border-style:solid}
+.cell .val{z-index:1}
+.cell .badge{position:absolute;left:3px;top:3px;width:21px;height:21px;border-radius:50%;color:#fff;font-size:15px;line-height:21px;text-align:center;display:none;z-index:2}
+.cell.plus .badge{display:block;background:var(--green)}.cell.minus .badge{display:block;background:var(--rose)}
+.cell .ord{position:absolute;left:4px;bottom:2px;font-size:10px;color:var(--muted);font-weight:700}
+.cell .dl{position:absolute;bottom:2px;right:4px;font-size:12px;font-weight:800}
+.dl.up{color:var(--green)}.dl.dn{color:var(--rose)}
+.ev{font-style:normal;padding:2px 7px;border-radius:8px;font-size:15px}
+.ev.pos{background:var(--rose2);color:#9f1239}.ev.zero{background:var(--amber2);color:#92400e}.ev.neg{background:var(--green2);color:#065f46}
+svg.ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+.sumrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin:12px 0}
+.sumrow div{text-align:center;border-radius:14px;padding:10px 4px;font-weight:800}
+.sumrow small{display:block;font-weight:700;color:var(--muted);font-size:13px}
+.sumrow .pos{background:var(--rose2);color:#9f1239}.sumrow .zero{background:var(--amber2);color:#92400e}.sumrow .neg{background:var(--green2);color:#065f46}
+.cost{}
+table.ct{width:100%;border-collapse:collapse;font-size:15px;margin:10px 0}
+table.ct th{background:var(--navy);color:#fff;padding:8px;text-align:center}
+table.ct th:first-child{border-radius:10px 0 0 10px}table.ct th:last-child{border-radius:0 10px 10px 0}
+table.ct td{padding:8px;text-align:center;border-bottom:1px solid #ede9fe}
+table.ct tr.tt td{background:var(--amber2);font-weight:800}
+.banner{border-radius:16px;padding:16px;font-weight:700;text-align:center;margin:12px 0;background:linear-gradient(135deg,var(--green2),#ecfeff);color:#065f46;font-size:18px}
+.big{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.big div{flex:1 1 140px;text-align:center;border-radius:16px;padding:14px 8px;background:var(--violet2);font-weight:800;font-size:22px}
+.big div small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.big .g{background:var(--green2);color:#065f46}
+footer{text-align:center;color:var(--muted);padding:26px 14px 40px;font-size:14px}
+.fade{opacity:0;transform:translateY(14px);transition:.6s}.fade.in{opacity:1;transform:none}
+@media(max-width:560px){body{font-size:16px}:root{--lw:50px;--sw:50px}.cell{min-height:56px;font-size:16px;border-radius:10px}.grid{gap:3px;font-size:12px}.h,.rl{font-size:11px}.card{padding:12px;border-radius:14px}.cell .cost{font-size:10px;line-height:15px}.sv,.dv,.tot{font-size:12px}.cell .badge{width:18px;height:18px;line-height:18px;font-size:13px}.ev{font-size:13px;padding:1px 4px}}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header class="hero">
+<h1>The Transportation Problem</h1>
+<p>Find the lowest-cost plan to ship goods from several origins to several destinations. An interactive walk-through.</p>
+<div class="pills"><span>1. Initial solution</span><span>2. Optimality test</span><span>3. Improved solution</span></div>
+</header>
+<nav id="nav">
+<a href="#intro">Problem</a><a href="#assume">Assumptions</a><a href="#table">The table</a><a href="#stage1">Stage 1</a><a href="#bakery">Bakery</a><a href="#stage2">Stage 2</a><a href="#example">Main example</a><a href="#eval">Evaluations</a><a href="#improve">Stage 3</a><a href="#final">Final check</a>
+</nav>
+<main>
+
+<section id="intro" class="fade"><div class="sh"><div class="n">1</div><h2>The shipping headache</h2></div>
+<div class="txt"><p>Imagine I am managing a large business that produces goods in several different locations and needs to send those goods to various customer locations, and my main headache right now is figuring out how to move all these items while spending as little money on shipping as humanly possible.</p><p>This exact situation is what we call the transportation problem, which involves finding the lowest-cost plan for distributing stocks of goods or supplies from multiple origins to multiple destinations that demand the goods.</p></div>
+<div class="card"><div class="t">Three pieces of information</div><div class="txt"><p>Before I can build this lowest-cost plan using the transportation model, I need to gather three specific pieces of information so I am not working in the dark.</p></div>
+<div class="cards c3"><div class="mini">First, I need a list of origins and each one's capacity or supply quantity per period, which tells me where the goods are coming from and the maximum amount each place can give me.</div><div class="mini">Second, I need a list of destinations and each one's demand per period, which tells me where the goods need to go and exactly how much each place is asking for.</div><div class="mini">Third, I need the unit cost of shipping items from each origin to each destination, meaning how much it costs me to move just one single item along each possible path.</div></div></div>
+<div class="txt"><p>When I talk about shipping or supply points, which are the origins, I do not just mean one type of building; they can be factories, warehouses, departments, or any other place from which goods are sent.</p><p>In the exact same way, the destinations can be factories, warehouses, departments, or any other points that receive goods.</p><p>For instance, in an easy scenario, I might be sending flour from two grain mills to two bakeries; in a medium scenario, I might be moving spare parts from several central warehouses to different repair departments inside the same company; and in a more complex scenario, I might be shipping raw materials from multiple regional suppliers to multiple manufacturing factories across the country.</p></div></section>
+
+<section id="assume" class="fade"><div class="sh"><div class="n">2</div><h2>Three basic assumptions</h2></div>
+<div class="txt"><p>However, before I start crunching numbers with the transportation model, I have to make sure three basic assumptions are met so the math actually works properly.</p></div>
+<div class="cards c3"><div class="mini"><b>The first assumption is that the items to be shipped are homogeneous,</b> which means they are completely identical regardless of their source or destination, so a customer does not care which origin their units came from.</div><div class="mini">The second assumption is that the shipping cost per unit is the same regardless of the number of units shipped, meaning there are no bulk discounts or price changes whether I ship a few units or a huge truckload.</div><div class="mini">The third assumption is that there is only one route or mode of transportation being used between each origin and each destination, so I am not mixing airplanes and trains on the exact same link between one specific origin and one specific destination.</div></div>
+<div class="txt"><p>To make sure I really grasp these three assumptions, let me test myself with three progressive situations.</p></div>
+<div class="card"><div class="t">Test yourself</div>
+<div class="tabs" id="atabs"><button class="tab on" data-i="0">Easy</button><button class="tab" data-i="1">Medium</button><button class="tab" data-i="2">Harder</button></div>
+<div class="cap" id="acap"></div></div></section>
+
+<section id="table" class="fade"><div class="sh"><div class="n">3</div><h2>The transportation table</h2></div>
+<div class="txt"><p>Now, to organize all this information clearly in front of my eyes, I put everything into a special grid called the transportation table, which looks like the following diagram.</p></div>
+<div class="card"><div class="t">Tap any part of the table</div><div id="g0"></div><div class="cap" id="g0cap">Tap a cell, a supply number, a demand number or a total.</div></div>
+<div class="txt"><p>Let me carefully read every detail in this diagram so I understand how the table works from top to bottom.</p><p>Each horizontal row represents one of my origins, which here are Plant X, Plant Y, and Plant Z, and at the far right of each row under the Supply column, I write the maximum number of units that plant can supply per period: Plant X can supply 400 units, Plant Y can supply 800 units, and Plant Z can supply 600 units.</p><p>Each vertical column represents one of my destinations, which here are Branch M, Branch N, Branch P, and Branch Q, and at the very bottom of each column in the Demand row, I write how many units that branch needs per period: Branch M demands 320 units, Branch N demands 360 units, Branch P demands 480 units, and Branch Q demands 640 units.</p><p>In the bottom-right corner box, I sum up all the supply quantities (400 plus 800 plus 600 equals 1800 units of total supply capacity per period) and I sum up all the demand quantities (320 plus 360 plus 480 plus 640 equals 1800 units of total demand per period), showing that total supply equals total demand.</p><p>Inside the grid, every intersection between a row and a column is called a cell, and inside the tiny box in the upper-right corner of each cell, I write the cost to ship one single unit along that route; for example, the 19 in the top-left cell means it costs 19 dollars to ship one unit from Plant X to Branch M.</p></div>
+<h3>The three stages</h3>
+<div class="cards c3"><div class="mini"><b>The first stage is obtaining an initial solution,</b> which means finding a valid starting distribution plan that satisfies all supply and demand.</div><div class="mini"><b>The second stage is testing the solution for optimality,</b> where I check mathematically if my current plan is truly the cheapest possible plan or if a cheaper one exists.</div><div class="mini"><b>The third stage is improving suboptimal solutions,</b> which means if my test reveals that my plan is not the cheapest yet, I adjust the shipments to lower the total cost until I reach the best plan.</div></div>
+<div class="txt"><p>Once I have my table set up like this, solving the transportation model always follows three main stages in order.</p></div></section>
+
+<section id="stage1" class="fade"><div class="sh"><div class="n">4</div><h2>Stage 1: The Intuitive Lowest-Cost Approach</h2></div>
+<div class="txt"><p>Let me start right now with the first stage, obtaining an initial solution, by learning a very natural method called the Intuitive Lowest-Cost Approach.</p><p>First of all, this method requires that total supply equals total demand, which is why we always check the bottom-right corner of our table first.</p></div><div class="formula">Total Supply = Total Demand</div>
+<div class="txt"><p>With the intuitive lowest-cost approach, cell allocations are made according to cell cost, beginning with the lowest cost in the entire table.</p><p>Why do we call it intuitive? Because if I ask a young child how to ship goods cheaply, their natural reaction will be to look for the cheapest route first and send as much stuff through that cheap route as possible!</p><p>The exact procedure for this method involves four simple steps that I repeat like a game.</p></div>
+<div class="stepl"><div class="st"><i>1</i><div>First, I identify the cell with the lowest unit shipping cost in the whole table.</div></div><div class="st"><i>2</i><div>Second, I allocate as many units as possible to that cell—which is always limited by whichever is smaller between that row's available supply and that column's needed demand—and then I cross out the row or column that gets completely exhausted (used up) by this allocation.</div></div><div class="st"><i>3</i><div>Third, I look only at the remaining uncrossed cells—which we call the feasible cells—and find the cell with the next lowest cost.</div></div><div class="st"><i>4</i><div>Fourth, I repeat the second and third steps over and over until all units have been allocated and every origin and destination is completely satisfied.</div></div></div>
+<div class="formula">Allocation to Chosen Cell = Minimum of (Available Row Supply, Remaining Column Demand)</div></section>
+
+<section id="bakery" class="fade"><div class="sh"><div class="n">5</div><h2>A tiny example: two bakeries, two cafes</h2></div>
+<div class="txt"><p>Let me practice this procedure right now on a tiny, super easy two-by-two example so I can see every single step in slow motion before we touch big tables.</p><p>Suppose I have two bakeries, Oven R (Supply = 65 loaves) and Oven S (Supply = 75 loaves), sending bread to two coffee shops, Cafe K (Demand = 45 loaves) and Cafe L (Demand = 95 loaves).</p><p>First, I check if total supply equals total demand: 65 plus 75 equals 140 loaves of supply, and 45 plus 95 equals 140 loaves of demand, so they are equal and I am ready to look at the table.</p></div>
+<div class="card"><div class="t">Step through the allocation</div><div id="bk1"></div></div>
+<div class="txt"><p>To finish my tiny bakery example before moving on, I just need to calculate the total shipping cost of that plan by multiplying the number of loaves in each used cell by its unit shipping cost and adding them all together.</p></div><div class="formula">Total Cost = Sum of (Allocated Units in Cell × Unit Cost of Cell)</div>
+<div class="card"><div class="t">Cost of the bakery plan</div><div id="bkcost"></div></div>
+<div class="txt"><p>For Cell R-K, I multiply 45 loaves by 14 dollars to get 630 dollars; for Cell R-L, I multiply 20 loaves by 22 dollars to get 440 dollars; and for Cell S-L, I multiply 75 loaves by 26 dollars to get 1,950 dollars; when I add 630 plus 440 plus 1,950, my total cost comes out to 3,020 dollars.</p></div></section>
+
+<section id="stage2" class="fade"><div class="sh"><div class="n">6</div><h2>Stage 2: Testing for optimality, the Stepping Stone Method</h2></div>
+<div class="txt"><p>Now I ask myself a big question: once I find an initial solution using the Intuitive Lowest-Cost Approach, how do I know for sure if it is the absolute cheapest plan possible, or if there is a hidden trick that could save me even more money?</p><p>This brings me to the second main stage of the transportation model, which is testing for optimality using a famous technique called the Stepping Stone Method.</p><p>Testing for optimality involves evaluating each unused, empty cell in my table to determine the potential for reducing the total cost of the solution.</p><p>How do I accomplish this evaluation? I do it by mentally transferring just one single unit into an empty cell and noting its exact impact on my total shipping costs.</p><p>When I test an empty cell by shifting one unit into it, one of three things will happen to my costs.</p></div>
+<div class="cards c3"><div class="mini out">First, if costs are increased—meaning my calculation gives a positive number—that implies that using this empty cell would increase my total costs, so I should stay away from it.</div><div class="mini out z">Second, if costs remain the same—meaning my calculation gives zero—that implies the existence of an alternative option with the exact same total cost as the current plan, which gives me flexibility if I want another route without paying extra.</div><div class="mini out g">Third, however, if the analysis reveals a cost decrease—meaning my calculation gives a negative number—the implication is that an improved, cheaper solution is possible by shipping units through that cell!</div></div>
+<div class="txt"><p>Why is it called the Stepping Stone Method? Imagine the transportation table is a pond of water, the empty cells are deep water, and the completed cells—the ones that already have units in them—are solid stones; to test an empty cell, I jump from that empty cell onto the stones and bounce from stone to stone at right angles until I get right back to where I started!</p><p>Let me trace the four exact steps of evaluating any empty cell so I never get lost.</p></div>
+<div class="stepl"><div class="st"><i>1</i><div>I start by placing a plus sign (+) in the empty cell I wish to evaluate, which represents adding one unit to that cell.</div></div><div class="st"><i>2</i><div>I move horizontally or vertically to a completed cell, which is a cell that already has units assigned to it; it is completely okay to pass right through an empty cell or even skip over a completed cell without stopping, as long as I land on a completed cell that will permit my next turn to another completed cell, and I assign a minus sign (-) to the cell I stop at.</div></div><div class="st"><i>3</i><div>I change direction by turning 90 degrees—so if I just moved horizontally, I now move vertically, and if I just moved vertically, I now move horizontally—and move to another completed cell that will permit my next move, and I assign a plus sign (+) to this cell.</div></div><div class="st"><i>4</i><div>I continue this process of moving to completed cells and alternating plus (+) and minus (-) signs until I complete a closed path right back to the original empty cell, making sure I only make horizontal and vertical moves and never move diagonally.</div></div></div>
+<div class="callout">Why did I put a minus sign (-) there? Because when I added one unit (+) to my starting empty cell, that row or column suddenly had one extra unit above its allowed supply or demand, so I must subtract one unit (-) from a completed cell in the same row or column to keep the total balanced!</div>
+<div class="callout" style="background:linear-gradient(135deg,var(--amber2),#fff);border-color:var(--amber)">Here is my golden shortcut to verify any Stepping Stone path instantly: every corner where I turn 90 degrees must be a completed cell (except the starting empty cell), and every row and column touched by my corners must contain one plus sign (+) and one minus sign (-) so nothing gets unbalanced!</div>
+<div class="txt"><p>Before we tackle the big four-branch example, let me test this Stepping Stone path on the single empty cell in our tiny bakery table from earlier—Cell S-K, which had a unit cost of 18 dollars—so I can see how easy a closed path looks.</p></div>
+<div class="card"><div class="t">Trace the path for Cell S-K</div><div id="bk2"></div></div>
+<div class="txt"><p>Look at how I traced that little square loop: first, I put a plus sign (+) in the empty Cell S-K (cost 18); second, I moved vertically up to the completed Cell R-K (which has 45 loaves and cost 14) and gave it a minus sign (-); third, I turned horizontally right to the completed Cell R-L (which has 20 loaves and cost 22) and gave it a plus sign (+); fourth, I turned vertically down to the completed Cell S-L (which has 75 loaves and cost 26) and gave it a minus sign (-), and from there a horizontal move left brings me right back to Cell S-K!</p><p>When I calculate the cost impact of this loop using the unit costs and the signs I placed, I get: plus 18 minus 14 plus 22 minus 26, which equals 0 dollars, telling me that Cell S-K is an equivalent-cost alternative that neither raises nor lowers my 3,020 dollar total cost!</p></div></section>
+
+<section id="example" class="fade"><div class="sh"><div class="n">7</div><h2>The main example: Stage 1, initial solution</h2></div>
+<div class="txt"><p>Now that I understand the rules like the back of my hand, let me take our main three-plant, four-branch problem from the very first diagram—where Suppliers (Plants X, Y, and Z) ship to Stores/Branches (M, N, P, and Q)—and solve it completely from scratch, starting with the First Stage: Obtaining the Initial Solution using the Intuitive Lowest-Cost Approach.</p></div>
+<div class="txt"><p>Let me look at my blank table first and check that total supply (400 plus 800 plus 600 equals 1,800 units) equals total demand (320 plus 360 plus 480 plus 640 equals 1,800 units); since both equal 1,800, I can start hunting for the lowest cost cell by cell.</p></div>
+<div class="card"><div class="t">Step through the six allocations</div><div id="mn1"></div></div>
+<div class="txt"><p>Here is the working table showing all the crossings-out and remaining numbers on the first table, followed by the clean initial solution table right below it.</p></div>
+<div class="card"><div class="t">Working table or clean table</div>
+<div class="tabs" id="wtabs"><button class="tab on" data-i="0">Working table</button><button class="tab" data-i="1">Clean initial solution</button></div>
+<div id="wk"></div></div>
+<div class="txt"><p>Now, to complete this first stage, I calculate the Total Cost (TC) of this initial solution by multiplying the units in each of the six occupied cells by its unit shipping cost and summing them up.</p></div><div class="formula">TC = 400(13) + 360(17) + 440(27) + 40(49) + 240(21) + 320(27) = 38,840 dollars</div>
+<div class="card"><div class="t">Cost breakdown</div><div id="mncost"></div></div></section>
+
+<section id="eval" class="fade"><div class="sh"><div class="n">8</div><h2>Stage 2 on the main example: testing every empty cell</h2></div>
+<div class="txt"><p>Now that I have my initial solution with a total cost of 38,840 dollars, I need to move to the second stage—Testing for Optimality using the Stepping Stone Method—where I evaluate every single empty cell in my table one by one to see if using any of them can save me money.</p><p>Let me count how many empty cells I have in my initial solution table: in Row X, I have Cell X-M, Cell X-N, and Cell X-P; in Row Y, I have Cell Y-M and Cell Y-Q; and in Row Z, I have Cell Z-N, which means I have six empty cells to test.</p></div>
+<div class="card"><div class="t">Tap an empty cell or a tab</div><div id="ev1"></div></div>
+<div class="txt"><p>At this point, each of the six unused (empty) cells has been evaluated, and the resulting cost changes are summarized in the table below.</p></div>
+<div class="card"><div class="t">Summary of empty cell evaluations</div><div id="sum1"></div></div>
+<div class="txt"><p>Let me read what this summary table is telling me: any cells that have a positive or zero evaluation (like Y-M at +39, Y-Q at +37, X-M at 0, and X-N at 0) present no opportunities for cost improvement.</p><p>The fact that Cell X-M and Cell X-N are both zero indicates that at least one other equivalent-cost alternative exists, but they are of no interest to me right now because two cells—Cell Z-N with -9 dollars and Cell X-P with -22 dollars—have negative cell evaluations, proving beyond a shadow of a doubt that our present initial solution is not an optimum!</p></div></section>
+
+<section id="improve" class="fade"><div class="sh"><div class="n">9</div><h2>Stage 3: Obtaining an improved solution</h2></div>
+<div class="txt"><p>Now I enter the third and final stage of the transportation model, which is obtaining an improved solution whenever my optimality test reveals that a cheaper plan exists.</p><p>How do I know for sure whether an improved solution is possible or if I have already reached the best plan? The rule is crystal clear: the presence of any negative cell evaluations is direct evidence that an improved, lower-cost solution is possible.</p><p>By the exact same token, if no negative numbers appear anywhere in my empty cell evaluations—meaning every single empty cell comes out either positive or zero—then an optimum has been achieved and I can stop working immediately!</p><p>When I look at my summary table from a moment ago, I see that in this case there are two empty cells with negative evaluations: Cell Z-N with a value of -9 dollars, and Cell X-P with a value of -22 dollars.</p><p>Which one of the two negative cells should I pick to improve my table? I always select the negative value that implies more improvement, which means the larger negative number—so between -9 and -22, I immediately choose -22 in Cell X-P!</p><p>What is the exact implication of that -22? It means that a savings of 22 dollars per unit will be realized for every single unit that I can shift into Cell X-P!</p><p>Since every single unit I move into Cell X-P saves me 22 dollars, my childishly simple goal right now is to push as many units as humanly possible into Cell X-P around its closed stepping-stone path!</p></div>
+<div class="txt"><p>Here is the ultimate shortcut to know the exact maximum number of units I can shift around any closed path without breaking the table: I look ONLY at the corners of the path that have a minus sign (-), compare the number of units currently sitting inside those minus-sign cells, and pick the smallest number among them!</p></div><div class="formula">Maximum Units to Shift = Minimum of Current Allocated Units in Minus (-) Corners on the Path</div>
+<div class="txt"><p>Why do I only look at the minus-sign (-) cells and ignore the plus-sign (+) cells when deciding how much to shift? Because a minus sign means I am taking units away from that cell, and if one minus cell has 40 units and another minus cell has 400 units, I cannot take 400 units away from a cell that only owns 40 units—otherwise it would end up with negative 360 units, and I cannot ship negative boxes!</p><p>Before I apply this shift to our main table, let me quickly test my understanding of this rule on an easy case and a medium case.</p></div>
+<div class="cards c3"><div class="mini"><b>In an easy case,</b> suppose I have only one empty cell with a negative evaluation of -6 dollars, and along its four-corner path the two minus (-) cells hold 55 units and 85 units; here, I immediately pick the smaller number, 55 units, add 55 to the two plus (+) corners, subtract 55 from the two minus (-) corners, and my total cost drops by 55 times 6 equals 330 dollars.</div><div class="mini"><b>In a medium case,</b> suppose two empty cells have negative evaluations—one is -8 dollars and the other is -15 dollars—and the path for the -15 dollar cell has three minus (-) corners holding 130 units, 25 units, and 95 units; here, I first choose the -15 dollar cell because it saves more per unit, and then among its three minus (-) corners (130, 25, and 95), I pick the smallest quantity, which is 25 units, saving 25 times 15 equals 375 dollars.</div></div>
+<div class="txt"><p>Now let me return to our hard main problem and recall the exact path we used to evaluate Cell X-P (which gave us -22 dollars), reproduced clearly in the full table below.</p></div>
+<div class="txt"><p>Let me zoom in on Columns P and Q in Diagram A and Diagram B below so I can watch the reallocation of units around this path in super slow motion.</p></div>
+<div class="card"><div class="t">Shift the units around the path</div><div id="sh1"></div></div>
+<div class="txt"><p>Now I put all these updated numbers into my clean Improved Solution table below.</p></div>
+<div class="card"><div class="t">Improved solution</div><div id="imp"></div></div>
+<div class="txt"><p>Before I do anything else, let me double-check that my row supplies and column demands still add up properly: Row X is 40 plus 360 equals 400; Row Y is 360 plus 440 equals 800; Row Z is 320 plus 280 equals 600; Column M is 320; Column N is 360; Column P is 40 plus 440 equals 480; and Column Q is 360 plus 280 equals 640—everything balances!</p><p>Now I calculate the new total cost for this revised solution by multiplying the allocated units in each of the six occupied cells by its unit cost.</p></div><div class="formula">New Cost for the Revised Solution = 40(19) + 360(13) + 360(17) + 440(27) + 320(27) + 280(21) = 37,960 dollars</div>
+<div class="txt"><p>Here is a fast shortcut to verify this new total cost in two seconds: my initial solution cost was 38,840 dollars, and I shifted 40 units into a cell that saves 22 dollars per unit (40 times 22 equals 880 dollars saved), so 38,840 minus 880 gives me 37,960 dollars—an exact match!</p></div><div class="formula">New Total Cost = Previous Total Cost − (Units Shifted × Savings per Unit)</div>
+<div class="txt"><p>Now I must pause and ask myself the critical question: Is this 37,960 dollar plan the optimum? Remember that in the first round, Cell Z-N also had a negative evaluation (-9 dollars), and furthermore, because our stone positions changed when Cell X-P became full and Cell Z-P became empty, the paths for the empty cells have changed!</p><p>Therefore, once again, I must evaluate each empty cell in the new Improved Solution table using the Stepping Stone Method to determine if any further improvements are possible.</p><p>Let me trace and calculate the six empty cells in our Improved Solution table one by one with complete clarity.</p></div></section>
+
+<section id="final" class="fade"><div class="sh"><div class="n">10</div><h2>Final optimality check</h2></div>
+<div class="card"><div class="t">Tap an empty cell or a tab</div><div id="ev2"></div></div>
+<div class="card"><div class="t">Summary of the new evaluations</div><div id="sum2"></div></div>
+<div class="txt"><p>Look at all six evaluations: 0, +22, +17, +15, +13, and +22! Since all of them are either zero or positive—with not a single negative number left—this proves that our 37,960 dollar revised solution is the true optimum!</p></div>
+<div class="banner">No negative evaluations left, so the plan is optimal.</div>
+<div class="big"><div>$38,840<small>Initial cost</small></div><div>&minus; $880<small>40 units &times; $22 saved</small></div><div class="g">$37,960<small>Optimal cost</small></div></div>
+</section>
+</main>
+<footer>The Transportation Problem &middot; Interactive lesson</footer>
+
+<script>
+const P={"16": "In an easy situation, suppose Mill X produces white sugar and Mill Y produces brown sugar, and Branch M specifically wants white sugar; here, the homogeneity assumption is violated because the items are not identical, whereas if both mills produce the exact same grade of white sugar, the assumption holds.", "17": "In a medium situation, suppose a shipping company tells me it costs 19 dollars per box from Plant X to Branch M, but if I ship more than 300 boxes, the cost drops to 14 dollars per box; this violates the second assumption because the unit cost changed with quantity, so to use the basic transportation model, the cost must stay 19 dollars per box whether I ship one single box or 400 boxes.", "18": "In a harder situation, suppose between Plant Y and Branch N there is both a highway truck route costing 17 dollars per unit and a river barge route costing 13 dollars per unit; to respect the third assumption, I must pre-select the single best route between Plant Y and Branch N before building my table so that only one single route and one single unit cost represent that connection.", "85": "Let me execute the four steps on this small table like a child counting on fingers.", "86": "In the first step, I look at all the little cost boxes in the corners (14, 22, 18, and 26) and ask myself: which number is the smallest? It is 14, located in the cell connecting Oven R to Cafe K.", "87": "In the second step, I want to give Cell R-K as many loaves as possible: Oven R has 65 loaves to give, while Cafe K only wants 45 loaves; I cannot give Cafe K 65 loaves because it only asked for 45, so the maximum I can put in Cell R-K is 45 loaves.", "88": "Right after putting 45 in Cell R-K, I update my remaining numbers: Cafe K wanted 45 and got 45, so Cafe K now needs 0 loaves (exhausted!), which means I cross out the entire Cafe K column (so Cell S-K with cost 18 is crossed out and cannot be used anymore), while Oven R had 65 and gave away 45, leaving 65 minus 45 equals 20 loaves still available in Oven R.", "89": "In the third step, I look at the remaining uncrossed (feasible) cells, which are only Cell R-L (cost 22) and Cell S-L (cost 26), and I pick the smaller cost between them, which is 22 in Cell R-L.", "90": "In the fourth step, I allocate as much as possible to Cell R-L: Oven R has 20 loaves left, and Cafe L wants 95 loaves, so the smaller number is 20; I put 20 loaves into Cell R-L, which completely exhausts Oven R (20 minus 20 equals 0, so I cross out Row R), and leaves Cafe L still needing 95 minus 20 equals 75 loaves.", "91": "Finally, only one single cell is left uncrossed, which is Cell S-L (cost 26): Oven S has 75 loaves available, and Cafe L needs exactly 75 loaves, so I put 75 into Cell S-L, and both Row S and Column L drop to 0 at the exact same moment!", "146": "First allocation: I scan all twelve cost boxes in the table (19, 31, 19, 13 in Row X; 44, 17, 27, 36 in Row Y; and 27, 30, 49, 21 in Row Z) and ask myself: what is the absolute smallest unit cost here? It is 13, located in Cell X-Q!", "147": "How many units can I give Cell X-Q? Supplier X has a supply of 400 units, while Store Q has a demand of 640 units; the smaller number is 400, so I put 400 units into Cell X-Q.", "148": "Immediately after putting 400 in Cell X-Q, Supplier X's supply drops from 400 to 0, meaning Row X is completely exhausted, so I put an X mark across the remaining empty cells in Row X (which are Cell X-M, Cell X-N, and Cell X-P) so I do not touch them again, while Store Q's remaining demand drops from 640 minus 400 to 240 units.", "149": "Second allocation: I look at the remaining uncrossed cells in Rows Y and Z (costs 44, 17, 27, 36, 27, 30, 49, 21) and find the next lowest cost, which is 17 in Cell Y-N.", "150": "Supplier Y has 800 units available, and Store N demands 360 units; the smaller number is 360, so I allocate 360 units to Cell Y-N, which drops Store N's demand from 360 to 0 (so I cross out Cell Z-N in Column N with an X), and reduces Supplier Y's available supply from 800 minus 360 down to 440 units.", "151": "Third allocation: I look at the still-uncrossed cells (Cell Y-M at 44, Cell Y-P at 27, Cell Y-Q at 36, Cell Z-M at 27, Cell Z-P at 49, and Cell Z-Q at 21); the lowest cost among these is 21 in Cell Z-Q!", "152": "In Cell Z-Q, Supplier Z has 600 units of supply, while Store Q only needs 240 more units (remember we already gave it 400 earlier!); the smaller number is 240, so I put 240 units into Cell Z-Q, which drops Store Q's remaining demand from 240 to 0 (so I cross out Cell Y-Q in Column Q with an X), and leaves Supplier Z with 600 minus 240 equals 360 units of supply.", "153": "Fourth allocation: Now only four cells remain uncrossed: Cell Y-M (cost 44), Cell Y-P (cost 27), Cell Z-M (cost 27), and Cell Z-P (cost 49); the lowest cost here is 27, which appears in both Cell Y-P and Cell Z-M.", "154": "Let me take Cell Y-P (cost 27) first: Supplier Y has 440 units left, and Store P demands 480 units; the smaller number is 440, so I put 440 units into Cell Y-P, which completely exhausts Supplier Y's supply (440 minus 440 equals 0, so I cross out Cell Y-M in Row Y), and leaves Store P needing 480 minus 440 equals 40 units.", "155": "Fifth allocation: Next, I take the other cell with cost 27, which is Cell Z-M: Supplier Z has 360 units left, and Store M demands 320 units; the smaller number is 320, so I put 320 units into Cell Z-M, which drops Store M's demand to 0 and leaves Supplier Z with 360 minus 320 equals 40 units.", "156": "Sixth and final allocation: Only one single uncrossed cell is left in the entire table, which is Cell Z-P (cost 49); Supplier Z has exactly 40 units left, and Store P needs exactly 40 units, so I put those final 40 units into Cell Z-P, and every single row and column hits 0!", "203": "Let me start by evaluating the first empty cell, which is Cell X-M in the top-left corner.", "204": "First, I place a plus sign (+) inside the empty Cell X-M (which has a unit cost of 19 dollars), pretending I am shipping one single unit through it.", "205": "Second, I look across Row X to find a completed cell—a stone I can step on—so I can subtract one unit to keep Row X's supply at 400; I pass right over the empty Cell X-N and the empty Cell X-P without stopping, and I land on the completed Cell X-Q (which has 400 units and a unit cost of 13 dollars), where I place a minus sign (-).", "206": "Third, from Cell X-Q, I must turn 90 degrees vertically down Column Q to find another completed cell; I pass right through the empty Cell Y-Q without stopping and land on the completed Cell Z-Q (which has 240 units and a unit cost of 21 dollars), where I place a plus sign (+).", "207": "Fourth, from Cell Z-Q, I turn 90 degrees horizontally left along Row Z; now pay close attention here: in Row Z, I see a completed Cell Z-P (with 40 units) and another completed Cell Z-M (with 320 units)—why do I skip right over Cell Z-P without stopping and go all the way to Cell Z-M?", "208": "Because my goal is to close the loop back to my starting Cell X-M, which sits in Column M! If I stopped at Cell Z-P and turned up Column P, I would never reach Cell X-M, whereas by landing on the completed Cell Z-M (which has 320 units and a unit cost of 27 dollars) and placing a minus sign (-) there, I can turn 90 degrees vertically up Column M and go straight back to Cell X-M!", "229": "Now I calculate the new cost impact for Cell X-M by taking the unit cost of each corner in my loop with the plus or minus sign I gave it.", "230": "New Cost for Cell X-M = +19 − 13 + 21 − 27 = 0 dollars", "231": "What does this 0 dollars tell me? It means that shifting units around this path would have no impact whatsoever on my total transportation costs, so using Cell X-M would simply be an equivalent-cost alternative; I record a (0) inside Cell X-M to remember its score.", "232": "Next, let me evaluate the second empty cell, which is Cell Y-M.", "233": "First, I place a plus sign (+) inside the empty Cell Y-M (which has a unit cost of 44 dollars).", "234": "Second, I move horizontally right along Row Y to find a completed cell where I can turn; notice that Row Y has two completed cells: Cell Y-N (with 360 units) and Cell Y-P (with 440 units)—why must I skip right over the completed Cell Y-N and stop at Cell Y-P instead?", "235": "Because if I stopped at Cell Y-N and tried to turn vertically up or down Column N, both Cell X-N above it and Cell Z-N below it are completely empty, so I would get stuck with nowhere to turn! Instead, I pass right through Cell Y-N without stopping and land on the completed Cell Y-P (440 units, unit cost 27 dollars), where I place a minus sign (-).", "236": "Third, from Cell Y-P, I turn 90 degrees vertically down Column P to the completed Cell Z-P (which has 40 units and a unit cost of 49 dollars), and I place a plus sign (+) there.", "237": "Fourth, from Cell Z-P, I turn 90 degrees horizontally left along Row Z, pass over the empty Cell Z-N, and land on the completed Cell Z-M (which has 320 units and a unit cost of 27 dollars), where I place a minus sign (-), and from there I move vertically up Column M right back to my starting Cell Y-M!", "258": "Let me compute the new cost impact for Cell Y-M along those four corners.", "259": "New Cost for Cell Y-M = +44 − 27 + 49 − 27 = +39 dollars", "260": "This result of +39 dollars means that for every single unit shifted into Cell Y-M, my total cost would increase by 39 dollars, so I must avoid shipping any units from Plant Y to Branch M; I write (+39) inside Cell Y-M.", "261": "Next, let me evaluate the third empty cell, which is Cell Z-N in the bottom row.", "262": "First, I place a plus sign (+) inside the empty Cell Z-N (unit cost 30 dollars); second, I move vertically up Column N to the completed Cell Y-N (360 units, unit cost 17 dollars) and assign a minus sign (-); third, I turn horizontally right along Row Y to the completed Cell Y-P (440 units, unit cost 27 dollars) and assign a plus sign (+); fourth, I turn vertically down Column P to the completed Cell Z-P (40 units, unit cost 49 dollars) and assign a minus sign (-), and then move horizontally left back to Cell Z-N.", "283": "Let me calculate the cost change for Cell Z-N.", "284": "New Cost for Cell Z-N = +30 − 17 + 27 − 49 = −9 dollars", "285": "Look at that minus sign! The -9 dollars indicates that for each unit I can shift into Cell Z-N, my total shipping cost will decrease by 9 dollars! I write (-9) inside Cell Z-N and keep going because another empty cell might save me even more.", "286": "Now let me evaluate the fourth empty cell, which is Cell Y-Q.", "287": "First, I place a plus sign (+) in the empty Cell Y-Q (unit cost 36 dollars); second, I move horizontally left to the completed Cell Y-P (440 units, unit cost 27 dollars) and put a minus sign (-); third, I move vertically down to the completed Cell Z-P (40 units, unit cost 49 dollars) and put a plus sign (+); fourth, I move horizontally right to the completed Cell Z-Q (240 units, unit cost 21 dollars) and put a minus sign (-), and then move vertically up back to Cell Y-Q.", "308": "Let me calculate the new cost impact for Cell Y-Q.", "309": "New Cost for Cell Y-Q = +36 − 27 + 49 − 21 = +37 dollars", "310": "The +37 dollars indicates that for each unit shifted into Cell Y-Q, my total cost will increase by 37 dollars, so it offers no improvement at all, and I record (+37) inside Cell Y-Q.", "311": "Now let me evaluate the fifth empty cell, which is Cell X-N, and I want to pay extra special attention here because this cell needs a six-corner stepping-stone path instead of a simple four-corner box!", "312": "Why can I not make a simple four-corner box for Cell X-N? Let me look like a detective: in Row X, the only completed cell is Cell X-Q; in Column N, the only completed cell is Cell Y-N; if I tried to connect Cell X-Q and Cell Y-N with a fourth corner at Row Y and Column Q (which is Cell Y-Q), I cannot do it because Cell Y-Q is empty! So I have to take an extra zig-zag through completed stones to get home!", "313": "Let me trace all six corners of Cell X-N's path step by step: first, I put a plus sign (+) in my starting empty Cell X-N (unit cost 31 dollars); second, I move horizontally right along Row X all the way to the completed Cell X-Q (400 units, unit cost 13 dollars) and give it a minus sign (-); third, I turn vertically down Column Q (passing over the empty Cell Y-Q) to the completed Cell Z-Q (240 units, unit cost 21 dollars) and give it a plus sign (+).", "314": "Fourth, from Cell Z-Q, I turn horizontally left along Row Z and stop at the completed Cell Z-P (40 units, unit cost 49 dollars), where I put a minus sign (-); fifth, I turn vertically up Column P to the completed Cell Y-P (440 units, unit cost 27 dollars) and put a plus sign (+); sixth, I turn horizontally left along Row Y to the completed Cell Y-N (360 units, unit cost 17 dollars) and put a minus sign (-), and from Cell Y-N I move vertically straight up Column N back to my starting Cell X-N!", "335": "Now I add and subtract all six unit costs along this path according to their signs.", "336": "New Cost for Cell X-N = +31 − 13 + 21 − 49 + 27 − 17 = 0 dollars", "337": "So Cell X-N also evaluates to 0 dollars, meaning it is another equivalent-cost alternative, and I write (0) inside Cell X-N.", "338": "Finally, let me evaluate the sixth and last empty cell, which is Cell X-P.", "339": "First, I place a plus sign (+) inside the empty Cell X-P (unit cost 19 dollars); second, I move horizontally right to the completed Cell X-Q (400 units, unit cost 13 dollars) and assign a minus sign (-); third, I turn vertically down Column Q (passing over the empty Cell Y-Q) to the completed Cell Z-Q (240 units, unit cost 21 dollars) and assign a plus sign (+); fourth, I turn horizontally left along Row Z to the completed Cell Z-P (40 units, unit cost 49 dollars) and assign a minus sign (-), and from there I move vertically up Column P (passing right over the completed Cell Y-P without stopping) straight back to Cell X-P!", "360": "Let me calculate the cost impact for Cell X-P.", "361": "New Cost for Cell X-P = +19 − 13 + 21 − 49 = −22 dollars", "427": "Let me explain every single number in Diagram A and Diagram B as simply as possible: first, in Diagram A, I look at the two corners that have a minus sign (-), which are Cell X-Q (holding 400 units) and Cell Z-P (holding 40 units).", "428": "Between 400 units and 40 units, the smaller number is 40 units, which means 40 units is the exact amount I will add to every plus (+) corner and subtract from every minus (-) corner in Diagram B!", "429": "Let me do the addition and subtraction corner by corner in Diagram B: first, in Cell X-P, which has a plus sign (+), it started with 0 units, so I add 40 units (0 plus 40 equals 40 units); second, in Cell X-Q, which has a minus sign (-), it started with 400 units, so I subtract 40 units (400 minus 40 equals 360 units).", "430": "Third, in Cell Z-Q, which has a plus sign (+), it started with 240 units, so I add 40 units (240 plus 40 equals 280 units); fourth, in Cell Z-P, which has a minus sign (-), it started with 40 units, so I subtract 40 units (40 minus 40 equals 0 units, which means Cell Z-P is now completely empty!).", "431": "And what happened to Cell Y-P (with 440 units) in the middle of Column P? Nothing at all! Because our stepping-stone path simply jumped right over Cell Y-P without stopping or turning there, it had neither a plus sign nor a minus sign, so its 440 units stay untouched!", "460": "First, for empty Cell X-M [which is Row X, Column M, cost 19]: I start at + (X-M, cost 19), move right to - (X-Q, 360 units, cost 13), move down to + (Z-Q, 280 units, cost 21), and move left to - (Z-M, 320 units, cost 27).", "461": "Cell X-M = +19 − 13 + 21 − 27 = 0", "462": "Second, for empty Cell X-N [Row X, Column N, cost 31]: I start at + (X-N, cost 31), move right to - (X-P, 40 units, cost 19), move down to + (Y-P, 440 units, cost 27), and move left to - (Y-N, 360 units, cost 17).", "463": "Cell X-N = +31 − 19 + 27 − 17 = +22", "464": "Third, for empty Cell Y-M [Row Y, Column M, cost 44]: this requires a six-corner path! I start at + (Y-M, cost 44), move right to - (Y-P, 440 units, cost 27), move up to + (X-P, 40 units, cost 19), move right to - (X-Q, 360 units, cost 13), move down to + (Z-Q, 280 units, cost 21), and move left to - (Z-M, 320 units, cost 27).", "465": "Cell Y-M = +44 − 27 + 19 − 13 + 21 − 27 = +17", "466": "Fourth, for empty Cell Y-Q [Row Y, Column Q, cost 36]: I start at + (Y-Q, cost 36), move up to - (X-Q, 360 units, cost 13), move left to + (X-P, 40 units, cost 19), and move down to - (Y-P, 440 units, cost 27).", "467": "Cell Y-Q = +36 − 13 + 19 − 27 = +15", "468": "Fifth, for empty Cell Z-N [Row Z, Column N, cost 30]: this also takes a six-corner path! I start at + (Z-N, cost 30), move right to - (Z-Q, 280 units, cost 21), move up to + (X-Q, 360 units, cost 13), move left to - (X-P, 40 units, cost 19), move down to + (Y-P, 440 units, cost 27), and move left to - (Y-N, 360 units, cost 17).", "469": "Cell Z-N = +30 − 21 + 13 − 19 + 27 − 17 = +13", "470": "Sixth, for empty Cell Z-P [Row Z, Column P, cost 49, which just became empty in our previous step]: I start at + (Z-P, cost 49), move right to - (Z-Q, 280 units, cost 21), move up to + (X-Q, 360 units, cost 13), and move left to - (X-P, 40 units, cost 19).", "471": "Cell Z-P = +49 − 21 + 13 − 19 = +22"};
+const $=(s,r=document)=>r.querySelector(s);
+const paras=(...a)=>a.map(i=>'<p>'+P[i]+'</p>').join('');
+const fmt=v=>v>0?'+'+v:v<0?'\u2212'+Math.abs(v):'0';
+const cls=v=>v>0?'pos':v<0?'neg':'zero';
+const money=n=>'$'+n.toLocaleString('en-US');
+
+/* ---------- configs ---------- */
+const BIG={rowLabel:'Plant',colLabel:'Branch',
+ rows:[{id:'X',s:400},{id:'Y',s:800},{id:'Z',s:600}],
+ cols:[{id:'M',d:320},{id:'N',d:360},{id:'P',d:480},{id:'Q',d:640}],
+ cost:{'X-M':19,'X-N':31,'X-P':19,'X-Q':13,'Y-M':44,'Y-N':17,'Y-P':27,'Y-Q':36,'Z-M':27,'Z-N':30,'Z-P':49,'Z-Q':21},total:1800};
+const BAK={rowLabel:'Oven',colLabel:'Cafe',
+ rows:[{id:'R',s:65},{id:'S',s:75}],cols:[{id:'K',d:45},{id:'L',d:95}],
+ cost:{'R-K':14,'R-L':22,'S-K':18,'S-L':26},total:140};
+const INIT={'X-Q':400,'Y-N':360,'Y-P':440,'Z-P':40,'Z-Q':240,'Z-M':320};
+const IMPR={'X-P':40,'X-Q':360,'Y-N':360,'Y-P':440,'Z-M':320,'Z-Q':280};
+const BAKSOL={'R-K':45,'R-L':20,'S-L':75};
+
+/* ---------- Grid ---------- */
+class Grid{
+ constructor(host,cfg,onclick){this.host=host;this.cfg=cfg;this.onclick=onclick;this.st={};
+  host.classList.add('gwrap');host.innerHTML='<div class="grid"></div><svg class="ov"></svg>';
+  this.g=host.firstChild;this.svg=host.lastChild;
+  this.g.style.gridTemplateColumns='var(--lw) repeat('+cfg.cols.length+',minmax(0,1fr)) var(--sw)';
+  let h='<div class="h corner"></div>';
+  cfg.cols.forEach(c=>h+='<div class="h col">'+cfg.colLabel+' '+c.id+'</div>');h+='<div class="h sup">Supply</div>';
+  cfg.rows.forEach(r=>{h+='<div class="rl">'+cfg.rowLabel+' '+r.id+'</div>';
+   cfg.cols.forEach(c=>{const id=r.id+'-'+c.id;h+='<div class="cell" data-id="'+id+'"><span class="cost">'+cfg.cost[id]+'</span><span class="val"></span><span class="badge"></span><span class="ord"></span><span class="dl"></span></div>'});
+   h+='<div class="sv" data-r="'+r.id+'" data-k="s"></div>'});
+  h+='<div class="rl dm">Demand</div>';cfg.cols.forEach(c=>h+='<div class="dv" data-c="'+c.id+'"></div>');h+='<div class="tot">'+cfg.total+'</div>';
+  this.g.innerHTML=h;
+  this.g.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c&&this.onclick)this.onclick(c.dataset.id,c)});
+  addEventListener('resize',()=>this.draw());
+ }
+ set(st){this.st=st;const s=st;const al=s.alloc||{},cr=s.cross||[],bd=s.badges||{},dl=s.deltas||{},hi=s.hi||[],ck=s.click||[];
+  const pc={};if(s.path){s.path.cells.slice(0,s.path.shown).forEach(([id,sg],i)=>pc[id]={sg,i:i+1});}
+  this.g.querySelectorAll('.cell').forEach(el=>{const id=el.dataset.id;let c='cell';let v='';
+   const p=pc[id];
+   if(al[id]!=null){c+=' occ';v='<b>'+al[id]+'</b>'}
+   else if(cr.includes(id)){c+=' crossed';v='\u2715'}
+   else if(bd[id]!=null&&!(p&&p.i===1)){v='<i class="ev '+cls(bd[id])+'">'+fmt(bd[id])+'</i>'}
+   if(hi.includes(id))c+=' hi';if(ck.includes(id))c+=' click';if(s.sel===id)c+=' sel';
+   if(p)c+=p.sg>0?' plus':' minus';
+   el.className=c;el.querySelector('.val').innerHTML=v;
+   el.querySelector('.badge').textContent=p?(p.sg>0?'+':'\u2212'):'';
+   el.querySelector('.ord').textContent=p?p.i:'';
+   const d=dl[id];const de=el.querySelector('.dl');de.textContent=d||'';de.className='dl '+(d&&d[0]==='+'?'up':'dn');});
+  this.g.querySelectorAll('.sv').forEach(el=>{const t=s.supplyText&&s.supplyText[el.dataset.r];el.innerHTML=t?this.fmtHist(t):this.cfg.rows.find(r=>r.id===el.dataset.r).s});
+  this.g.querySelectorAll('.dv').forEach(el=>{const t=s.demandText&&s.demandText[el.dataset.c];el.innerHTML=t?this.fmtHist(t):this.cfg.cols.find(r=>r.id===el.dataset.c).d});
+  requestAnimationFrame(()=>this.draw());}
+ fmtHist(a){return a.length>1?a.join(' \u2192 '):a[0]}
+ draw(){const s=this.st,svg=this.svg;svg.innerHTML='';if(!s.path)return;
+  const cells=s.path.cells.slice(0,s.path.shown);if(cells.length<1)return;
+  const wr=this.host.getBoundingClientRect();
+  const ctr=id=>{const r=this.g.querySelector('[data-id="'+id+'"]').getBoundingClientRect();return[r.left-wr.left+r.width/2,r.top-wr.top+r.height/2]};
+  let h='<defs><marker id="ah'+(this.uid||(this.uid=Math.random().toString(36).slice(2)))+'" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7c3aed"/></marker></defs>';
+  const segs=[];for(let i=0;i<cells.length-1;i++)segs.push([cells[i][0],cells[i+1][0]]);
+  if(cells.length===s.path.cells.length&&cells.length>2)segs.push([cells[cells.length-1][0],cells[0][0]]);
+  segs.forEach(([a,b])=>{const [x1,y1]=ctr(a),[x2,y2]=ctr(b);const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1;const o=17;
+   h+='<line x1="'+(x1+dx/L*o)+'" y1="'+(y1+dy/L*o)+'" x2="'+(x2-dx/L*o)+'" y2="'+(y2-dy/L*o)+'" stroke="#7c3aed" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="1 0" marker-end="url(#ah'+this.uid+')" opacity=".9"/>'});
+  svg.innerHTML=h;}
+}
+
+/* ---------- helpers ---------- */
+function evalPath(cfg,path){let t=0;const parts=path.map(([id,sg])=>{t+=sg*cfg.cost[id];return{sg,c:cfg.cost[id]}});return{t,parts}}
+function calcChips(cfg,path){const e=evalPath(cfg,path);
+ let h='<div class="chips">';e.parts.forEach(p=>h+='<span class="chip '+(p.sg>0?'p':'m')+'">'+(p.sg>0?'+':'\u2212')+p.c+'</span>');
+ h+='<span>=</span><span class="res '+cls(e.t)+'">'+fmt(e.t)+'</span></div>';return h}
+function hist(cfg,seq,k){ // supply/demand histories after k allocations
+ const sr={},dc={};cfg.rows.forEach(r=>sr[r.id]=[r.s]);cfg.cols.forEach(c=>dc[c.id]=[c.d]);
+ for(let i=0;i<k;i++){const[id,q]=seq[i];const[r,c]=id.split('-');
+  sr[r].push(sr[r][sr[r].length-1]-q);dc[c].push(dc[c][dc[c].length-1]-q);}
+ return{sr,dc}}
+function ctrlHTML(){return '<div class="ctrl"><button class="btn alt" data-a="back">\u25C0 Back</button><button class="btn" data-a="next">Next \u25B6</button><button class="btn alt" data-a="reset">Reset</button><span class="lbl"></span></div>'}
+
+function stepper(host,cfg,steps){
+ host.innerHTML='<div class="gh"></div>'+ctrlHTML()+'<div class="cap"></div>';
+ const g=new Grid(host.firstChild,cfg);let i=0;const cap=$('.cap',host),lb=$('.lbl',host);
+ const bb=$('[data-a=back]',host),nb=$('[data-a=next]',host);
+ function show(){const s=steps[i];g.set(s.state);cap.innerHTML=s.html;lb.textContent='Step '+(i+1)+' of '+steps.length;bb.disabled=i===0;nb.disabled=i===steps.length-1}
+ bb.onclick=()=>{if(i>0){i--;show()}};nb.onclick=()=>{if(i<steps.length-1){i++;show()}};$('[data-a=reset]',host).onclick=()=>{i=0;show()};
+ show();return{g,show,go:n=>{i=n;show()}}}
+
+function pathExplorer(host,cfg,o){ // o:{alloc,cases:[{cell,path,html}],badgesAll}
+ const cases=o.cases;let cur=0,shown=0;const visited=new Set([0]);
+ host.innerHTML=(cases.length>1?'<div class="tabs"></div>':'')+'<div class="gh"></div><div class="ctrl"><button class="btn alt" data-a="back">\u25C0 Back</button><button class="btn" data-a="next">Next corner \u25B6</button><button class="btn alt" data-a="all">Show whole path</button><span class="lbl"></span></div><div class="calc"></div><div class="cap"></div>'+(cases.length>1?'<div class="hint">You can also tap any dashed empty cell in the table.</div>':'');
+ const tabs=$('.tabs',host);const bb=$('[data-a=back]',host),nb=$('[data-a=next]',host);
+ const g=new Grid($('.gh',host),cfg,id=>{const k=cases.findIndex(c=>c.cell===id);if(k>=0)sel(k)});
+ if(tabs){cases.forEach((c,k)=>{const b=document.createElement('button');b.className='tab';b.textContent=c.cell;b.onclick=()=>sel(k);tabs.appendChild(b)})}
+ function sel(k){cur=k;shown=cases[k].path.length;visited.add(k);draw()}
+ function draw(){const c=cases[cur];const badges={};
+  cases.forEach((x,k)=>{if(visited.has(k)&&k!==cur||(o.allBadges&&k!==cur))badges[x.cell]=evalPath(cfg,x.path).t});
+  g.set({alloc:o.alloc,cross:o.cross,badges,path:{cells:c.path,shown},sel:c.cell,click:cases.map(x=>x.cell).filter(x=>x!==c.cell)});
+  if(tabs)[...tabs.children].forEach((b,k)=>{b.className='tab'+(k===cur?' on':'')+(visited.has(k)&&k!==cur?' done':'')});
+  const full=shown===c.path.length;
+  $('.calc',host).innerHTML=calcChips(cfg,c.path.slice(0,shown).concat([]).length?c.path.slice(0,shown):c.path).replace('</div>','</div>');
+  if(!full){$('.calc',host).innerHTML='<div class="hint">Corner '+shown+' of '+c.path.length+'. Keep going to close the loop.</div>'}
+  $('.lbl',host).textContent='Cell '+c.cell;bb.disabled=shown<=1;nb.disabled=full;
+  $('.cap',host).innerHTML=c.html;}
+ bb.onclick=()=>{if(shown>1){shown--;draw()}};nb.onclick=()=>{if(shown<cases[cur].path.length){shown++;draw()}};
+ $('[data-a=all]',host).onclick=()=>{shown=cases[cur].path.length;draw()};
+ sel(0);return{sel,visitAll:()=>{}}}
+
+function costTable(host,cfg,alloc,order){
+ let t=0,h='<table class="ct"><tr><th>Cell</th><th>Units</th><th>Unit cost</th><th>Subtotal</th></tr>';
+ order.forEach(id=>{const q=alloc[id],c=cfg.cost[id];t+=q*c;h+='<tr><td><b>'+id+'</b></td><td>'+q+'</td><td>$'+c+'</td><td>'+money(q*c)+'</td></tr>'});
+ h+='<tr class="tt"><td colspan="3">Total cost</td><td>'+money(t)+'</td></tr></table>';host.innerHTML=h;return t}
+
+/* ---------- 2 assumptions ---------- */
+(()=>{const cp=[paras(16),paras(17),paras(18)];const a=$('#acap');a.innerHTML=cp[0];
+ $('#atabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;[...$('#atabs').children].forEach(x=>x.classList.toggle('on',x===b));a.innerHTML=cp[+b.dataset.i]}})();
+
+/* ---------- 3 blank table ---------- */
+(()=>{const host=$('#g0'),cap=$('#g0cap');
+ const g=new Grid(host,BIG,(id)=>{const[r,c]=id.split('-');g.set({click:Object.keys(BIG.cost),sel:id});cap.innerHTML='<b>Cell '+id+'</b>: it costs <b>$'+BIG.cost[id]+'</b> to ship one unit from Plant '+r+' to Branch '+c+'.'});
+ g.set({click:Object.keys(BIG.cost)});
+ g.g.addEventListener('click',e=>{const sv=e.target.closest('.sv'),dv=e.target.closest('.dv'),t=e.target.closest('.tot');
+  if(sv){const r=BIG.rows.find(x=>x.id===sv.dataset.r);cap.innerHTML='<b>Plant '+r.id+'</b> can supply <b>'+r.s+'</b> units per period.'}
+  if(dv){const c=BIG.cols.find(x=>x.id===dv.dataset.c);cap.innerHTML='<b>Branch '+c.id+'</b> demands <b>'+c.d+'</b> units per period.'}
+  if(t)cap.innerHTML='Total supply 400 + 800 + 600 = <b>1800</b>. Total demand 320 + 360 + 480 + 640 = <b>1800</b>. They are equal.'})})();
+
+/* ---------- 5 bakery ---------- */
+(()=>{const seq=[['R-K',45],['R-L',20],['S-L',75]];
+ const mk=(k,hi,cross,extra)=>{const h=hist(BAK,seq,k);const al={};seq.slice(0,k).forEach(([i,q])=>al[i]=q);return{alloc:al,cross,hi,supplyText:h.sr,demandText:h.dc}};
+ stepper($('#bk1'),BAK,[
+  {state:mk(0,['R-K'],[]),html:paras(85,86)},
+  {state:mk(1,['R-K'],['S-K']),html:paras(87,88)},
+  {state:mk(1,['R-L'],['S-K']),html:paras(89)},
+  {state:mk(2,['R-L'],['S-K']),html:paras(90)},
+  {state:mk(3,['S-L'],['S-K']),html:paras(91)}]);
+ costTable($('#bkcost'),BAK,BAKSOL,['R-K','R-L','S-L']);
+ pathExplorer($('#bk2'),BAK,{alloc:BAKSOL,cases:[{cell:'S-K',path:[['S-K',1],['R-K',-1],['R-L',1],['S-L',-1]],html:'<p>Start with + in empty Cell S-K, go up to R-K (&minus;), right to R-L (+), down to S-L (&minus;), and back left to S-K.</p>'}]});
+})();
+
+/* ---------- 7 main example ---------- */
+const SEQ=[['X-Q',400],['Y-N',360],['Z-Q',240],['Y-P',440],['Z-M',320],['Z-P',40]];
+(()=>{const mk=(k,hi,cross)=>{const h=hist(BIG,SEQ,k);const al={};SEQ.slice(0,k).forEach(([i,q])=>al[i]=q);return{alloc:al,cross,hi,supplyText:h.sr,demandText:h.dc}};
+ const C1=['X-M','X-N','X-P'],C2=C1.concat('Z-N'),C3=C2.concat('Y-Q'),C4=C3.concat('Y-M');
+ stepper($('#mn1'),BIG,[
+  {state:mk(0,[],[]),html:paras(146)},
+  {state:mk(1,['X-Q'],C1),html:paras(147,148)},
+  {state:mk(2,['Y-N'],C2),html:paras(149,150)},
+  {state:mk(3,['Z-Q'],C3),html:paras(151,152)},
+  {state:mk(4,['Y-P'],C4),html:paras(153,154)},
+  {state:mk(5,['Z-M'],C4),html:paras(155)},
+  {state:mk(6,['Z-P'],C4),html:paras(156)}]);
+ const wk=$('#wk');const wg=new Grid(wk,BIG);
+ function w(i){if(i===0){const h=hist(BIG,SEQ,6);wg.set({alloc:INIT,cross:C4,supplyText:h.sr,demandText:h.dc})}else wg.set({alloc:INIT})}
+ w(0);$('#wtabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;[...$('#wtabs').children].forEach(x=>x.classList.toggle('on',x===b));w(+b.dataset.i)};
+ costTable($('#mncost'),BIG,INIT,['X-Q','Y-N','Y-P','Z-P','Z-Q','Z-M']);
+})();
+
+/* ---------- 8 evaluations (initial) ---------- */
+const CASES1=[
+ {cell:'X-M',path:[['X-M',1],['X-Q',-1],['Z-Q',1],['Z-M',-1]],p:[203,204,205,206,207,208,229,230,231]},
+ {cell:'Y-M',path:[['Y-M',1],['Y-P',-1],['Z-P',1],['Z-M',-1]],p:[232,233,234,235,236,237,258,259,260]},
+ {cell:'Z-N',path:[['Z-N',1],['Y-N',-1],['Y-P',1],['Z-P',-1]],p:[261,262,283,284,285]},
+ {cell:'Y-Q',path:[['Y-Q',1],['Y-P',-1],['Z-P',1],['Z-Q',-1]],p:[286,287,308,309,310]},
+ {cell:'X-N',path:[['X-N',1],['X-Q',-1],['Z-Q',1],['Z-P',-1],['Y-P',1],['Y-N',-1]],p:[311,312,313,314,335,336,337]},
+ {cell:'X-P',path:[['X-P',1],['X-Q',-1],['Z-Q',1],['Z-P',-1]],p:[338,339,360,361]}];
+const CASES2=[
+ {cell:'X-M',path:[['X-M',1],['X-Q',-1],['Z-Q',1],['Z-M',-1]],p:[460,461]},
+ {cell:'X-N',path:[['X-N',1],['X-P',-1],['Y-P',1],['Y-N',-1]],p:[462,463]},
+ {cell:'Y-M',path:[['Y-M',1],['Y-P',-1],['X-P',1],['X-Q',-1],['Z-Q',1],['Z-M',-1]],p:[464,465]},
+ {cell:'Y-Q',path:[['Y-Q',1],['X-Q',-1],['X-P',1],['Y-P',-1]],p:[466,467]},
+ {cell:'Z-N',path:[['Z-N',1],['Z-Q',-1],['X-Q',1],['X-P',-1],['Y-P',1],['Y-N',-1]],p:[468,469]},
+ {cell:'Z-P',path:[['Z-P',1],['Z-Q',-1],['X-Q',1],['X-P',-1]],p:[470,471]}];
+CASES1.forEach(c=>c.html=paras(...c.p));CASES2.forEach(c=>c.html=paras(...c.p));
+pathExplorer($('#ev1'),BIG,{alloc:INIT,cases:CASES1});
+function summary(host,cfg,cases){host.innerHTML='<div class="sumrow">'+cases.map(c=>{const v=evalPath(cfg,c.path).t;return'<div class="'+cls(v)+'"><small>Cell '+c.cell+'</small>'+fmt(v)+'</div>'}).join('')+'</div><div class="hint"><span class="chip m" style="font-family:inherit">+ costs more</span> <span class="chip" style="background:var(--amber2);color:#92400e;font-family:inherit">0 same cost</span> <span class="chip p" style="font-family:inherit">&minus; saves money</span></div>'}
+summary($('#sum1'),BIG,CASES1);
+
+/* ---------- 9 improve ---------- */
+(()=>{const xp=[['X-P',1],['X-Q',-1],['Z-Q',1],['Z-P',-1]];
+ const base={alloc:INIT,path:{cells:xp,shown:4},hi:[]};
+ const A=Object.assign({},base);
+ stepper($('#sh1'),BIG,[
+  {state:Object.assign({},base,{sel:'X-P'}),html:paras(427)},
+  {state:Object.assign({},base,{hi:['X-Q','Z-P'],sel:'X-P'}),html:paras(428)},
+  {state:Object.assign({},base,{hi:['X-Q','Z-P'],deltas:{'X-P':'+40','X-Q':'\u221240','Z-Q':'+40','Z-P':'\u221240'},sel:'X-P'}),html:paras(429,430)},
+  {state:{alloc:IMPR,hi:['X-P','X-Q','Z-Q','Z-P'],deltas:{'X-P':'+40','X-Q':'\u221240','Z-Q':'+40','Z-P':'\u221240'}},html:paras(431)}]);
+ const h=$('#imp');h.innerHTML='<div class="ctrl"><button class="btn" id="rv">Reveal the improved table</button></div><div id="impbox" style="display:none"><div id="impg"></div><div class="chips" style="margin-top:12px"></div></div>';
+ $('#rv').onclick=()=>{$('#impbox').style.display='block';$('#rv').parentNode.style.display='none';
+  const g=new Grid($('#impg'),BIG);g.set({alloc:IMPR,hi:['X-P']});
+  const rs=BIG.rows.map(r=>r.id+': '+BIG.cols.map(c=>IMPR[r.id+'-'+c.id]||0).filter(x=>x).join(' + ')+' = '+BIG.cols.reduce((a,c)=>a+(IMPR[r.id+'-'+c.id]||0),0));
+  const cs=BIG.cols.map(c=>c.id+': '+BIG.rows.reduce((a,r)=>a+(IMPR[r.id+'-'+c.id]||0),0));
+  $('#impbox .chips').innerHTML=rs.concat(cs).map(x=>'<span class="chip p">'+x+'</span>').join('')+'<div class="hint" style="flex-basis:100%">Every row and column adds up to its supply or demand.</div>'}})();
+
+/* ---------- 10 final ---------- */
+pathExplorer($('#ev2'),BIG,{alloc:IMPR,cases:CASES2});
+summary($('#sum2'),BIG,CASES2);
+
+/* ---------- chrome ---------- */
+const bar=$('#bar'),links=[...document.querySelectorAll('#nav a')],secs=links.map(a=>$(a.getAttribute('href')));
+function onscroll(){const h=document.documentElement;bar.style.width=(scrollY/(h.scrollHeight-innerHeight)*100)+'%';
+ let k=0;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.4)k=i});links.forEach((a,i)=>a.classList.toggle('on',i===k&&scrollY>200))}
+addEventListener('scroll',onscroll,{passive:true});onscroll();
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.04});
+document.querySelectorAll('.fade').forEach(e=>io.observe(e));
+</script>
+</body>
+</html>
